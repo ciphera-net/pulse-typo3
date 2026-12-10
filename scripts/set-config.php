@@ -12,18 +12,35 @@ declare(strict_types=1);
  * family as a regex dying across YAML → sh → node: if a value has to survive
  * three quoting layers, remove the layers rather than escaping harder.
  *
- *   php scripts/set-config.php <settings.php> <domain> <api> [stale]
+ *   php scripts/set-config.php <settings.php> <domain> <api> [--server=<value>] [--stale]
  *
- * A fifth argument, whatever its value, also stores the retired `companion`
- * key, to prove that a value left behind by an older version is ignored.
+ * `--server=<value>` stores the "Self-hosted server" setting (an empty value
+ * stores it empty); without it the key is left out, as on a site configured
+ * before 1.2.0. `--stale` also stores the retired `companion` key, to prove
+ * that a value left behind by an older version is ignored.
  */
 
-if ($argc !== 4 && $argc !== 5) {
-    fwrite(STDERR, "usage: set-config.php <settings.php> <domain> <api> [stale]\n");
+$usage = "usage: set-config.php <settings.php> <domain> <api> [--server=<value>] [--stale]\n";
+
+if ($argc < 4) {
+    fwrite(STDERR, $usage);
     exit(2);
 }
 
 [, $file, $domain, $api] = $argv;
+$server = null;
+$stale = false;
+
+foreach (array_slice($argv, 4) as $option) {
+    if (str_starts_with($option, '--server=')) {
+        $server = substr($option, strlen('--server='));
+    } elseif ($option === '--stale') {
+        $stale = true;
+    } else {
+        fwrite(STDERR, $usage);
+        exit(2);
+    }
+}
 
 if (!is_file($file)) {
     fwrite(STDERR, "REFUSING: no such settings file: $file\n");
@@ -35,7 +52,10 @@ $config['EXTENSIONS']['pulse_analytics'] = [
     'domain' => $domain,
     'api' => $api,
 ];
-if ($argc === 5) {
+if ($server !== null) {
+    $config['EXTENSIONS']['pulse_analytics']['server'] = $server;
+}
+if ($stale) {
     $config['EXTENSIONS']['pulse_analytics']['companion'] = '1';
 }
 

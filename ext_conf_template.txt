@@ -3,3 +3,6 @@ domain =
 
 # cat=basic; type=string; label=Custom API origin: If you route events through your own proxy, enter its origin here, for example https://example.com. Enter the origin only, without a path, because the tracker adds its own. Leave this empty if you have not set up a proxy.
 api =
+
+# cat=basic; type=user[Ciphera\PulseAnalytics\Configuration\ServerField->render]; label=Self-hosted server: Leave this empty to use Pulse Cloud. If you run Pulse Community Edition, enter your server's address, such as https://analytics.example.com.
+server =

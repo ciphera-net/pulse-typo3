@@ -55,12 +55,23 @@ final class AddTracker
         }
 
         $settings = $this->settings();
+
+        // A stored server address that is not an https origin adds no tag at
+        // all: falling back to Pulse Cloud would send the visits somewhere the
+        // site owner did not choose. The settings field refuses such a value
+        // in the browser (Configuration\ServerField), so only a value written
+        // past it, in settings.php for example, can hold one.
+        $server = TagBuilder::normalizeServer($settings['server']);
+        if ($server === null) {
+            return;
+        }
+
         $collector = $event->getAssetCollector();
 
         $collector->addJavaScript(
             'pulse_analytics_tracker',
-            TagBuilder::SCRIPT_URL,
-            TagBuilder::trackerAttributes($settings['domain'], $settings['api']),
+            TagBuilder::scriptUrl($server),
+            TagBuilder::trackerAttributes($settings['domain'], $settings['api'], $server),
             TagBuilder::ASSET_OPTIONS,
         );
 
@@ -85,7 +96,7 @@ final class AddTracker
     }
 
     /**
-     * @return array{domain: string, api: string}
+     * @return array{domain: string, api: string, server: string}
      */
     private function settings(): array
     {
@@ -101,6 +112,7 @@ final class AddTracker
         return [
             'domain' => trim((string)($raw['domain'] ?? '')),
             'api' => trim((string)($raw['api'] ?? '')),
+            'server' => trim((string)($raw['server'] ?? '')),
         ];
     }
 }
