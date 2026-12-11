@@ -30,6 +30,25 @@ the Doctrine name outright.
 with a no-op makes the run report `backend references: 2 (want 0)` — the tracker
 really does reach the TYPO3 backend without it.
 
+**Since 1.2.0 (the "Self-hosted server" setting) there are eleven cases**, all green
+on **14.3.13 and 13.4.41** on 10-12-2026: an empty server gives the same tag byte for
+byte; a server gives `<server>/script.js` with `data-api="<server>"`; a server wins over
+the custom API origin; a stored server that is not an https origin gives no tag; and
+the settings field, parsed by TYPO3's own template parser (`scripts/config-form.php`,
+the same steps as the Settings module), carries its label, help, stored value and
+message, with a `pattern` that node compiles as a browser does and that refuses http,
+a bare host, a path, a query, a fragment and a user name. A mutation that let `http://`
+through `normalizeServer()` turned the no-tag case red. The harness needs `node` now.
+
+🔴 **TYPO3 validates nothing when Extension Configuration is saved**
+(`SettingsController::extensionConfigurationWriteAction()` writes what it gets, and
+`ExtensionConfiguration::set()` dispatches no event), so the field's check lives in the
+browser: a `type=user[...]` field, `Configuration\ServerField`. ⚠️ TYPO3 hands a user
+function the template's DEFAULT as `fieldValue`, not the stored value
+(`AstConstantCommentVisitor` calls it while parsing the template), so `ServerField`
+reads the stored value itself; rendering `fieldValue` would show an empty field and
+the next save would wipe the setting.
+
 ## 🔴 Four surfaces, one intent, four different byte-strings
 
 This is why the harness renders a page instead of reading the source:

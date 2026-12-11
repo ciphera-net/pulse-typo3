@@ -34,11 +34,37 @@ Extensions → pulse_analytics**.
 |---|---|---|
 | Domain | empty | The domain this site is registered under in Pulse. **Leave empty on a multi-site installation** (see below). |
 | Custom API origin | empty | Route events through your own proxy origin. Enter the origin only, without a path. |
+| Self-hosted server | empty | Leave this empty to use Pulse Cloud. If you run Pulse Community Edition, enter your server's address, such as `https://analytics.example.com`. |
 
 **Leave Domain empty if this TYPO3 serves more than one site.** Extension
 configuration is installation-wide, so a pinned domain would label every site's
 traffic as that one domain. Empty means the tracker reads the browser's own
 hostname, which is the correct answer for every site independently.
+
+## Pulse Community Edition
+
+Pulse Community Edition is the version of Pulse you run on your own server. To
+send this site's visits there, enter the server's address in **Self-hosted
+server**, for example `https://analytics.example.com`. The tag then loads the
+script from your server and sends the events back to it:
+
+```html
+<script defer="defer" data-domain="example.com" data-api="https://analytics.example.com" src="https://analytics.example.com/script.js"></script>
+```
+
+Leave the setting empty to use Pulse Cloud. The tag is then exactly what it was
+before this setting existed.
+
+The address must start with `https://` and may end in a port. TYPO3 runs no
+check of its own when extension configuration is saved, so the field itself
+refuses a path, a query or anything else after the host name: your browser
+shows the reason and does not save the form. With a server set, the extension
+ignores the custom API origin, because your server receives the events. If the
+stored setting holds an address the field would refuse (written straight into
+`settings.php`, for example), the extension adds no tag at all, so the visits
+never go to Pulse Cloud instead. A Content-Security-Policy needs your server's
+address in `script-src` and `connect-src`. Flush the cache after changing it,
+as for the domain below.
 
 ## Four things worth knowing
 
